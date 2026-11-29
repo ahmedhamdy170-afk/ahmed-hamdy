@@ -291,6 +291,17 @@ html[lang="ar"] .feat.f-big .fmeta b{font-family:var(--ar-display);font-weight:4
 html[lang="ar"] .filters button{font-family:var(--ar-body)}
 .filters button[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:var(--on-red)}
 .filters button small{font:600 10px var(--mono);opacity:.7;margin-inline-start:6px}
+/* sticky glass filter bar + cut-to-black */
+.filters{position:sticky;top:calc(var(--barh,64px) + 10px);z-index:20;width:fit-content;max-width:100%;padding:6px;border-radius:999px;background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;transition:box-shadow .3s cubic-bezier(.22,.61,.36,1)}
+.filters::-webkit-scrollbar{display:none}
+.filters.stuck{box-shadow:0 14px 30px -14px rgba(0,0,0,.6)}
+.filters button{flex:none;white-space:nowrap;transition:background .3s cubic-bezier(.22,.61,.36,1),color .3s,border-color .3s}
+.filters button .k{font:600 10px var(--mono);opacity:.55;margin-inline-end:8px;display:none}
+.filters button small{unicode-bidi:isolate}.filters button .ar,.filters button .en{unicode-bidi:isolate}
+@media (hover:hover) and (min-width:760px){.filters button .k{display:inline}}
+@media (max-width:600px){.filters{border-radius:16px;margin-inline:-4px}.filters button{padding:0 14px}}
+.cut{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:200;transition:opacity .25s cubic-bezier(.22,.61,.36,1)}
+.cut.on{opacity:1}
 .reel{display:flex;flex-wrap:wrap;gap:16px}
 .reel::after{content:"";flex:999 1 0;order:999}
 .reel .brk{flex-basis:100%;height:0;order:99}
@@ -539,12 +550,12 @@ footer{padding-block:22px;display:flex;justify-content:space-between;gap:12px;fl
     </div>
 
     <div class="bento" id="bento">
-      <button class="feat f-big" type="button" data-k="siq-maher" style="--pos:50% 22%">
-        <span class="tagx"><span class="en">Brand character</span><span class="ar">شخصية لبراند</span></span>
+      <button class="feat f-big" type="button" data-k="pause" style="--pos:44% 50%">
+        <span class="tagx spec"><span class="en">Spec ad · not commissioned</span><span class="ar">إعلان تخيلي · مش بطلب من شركة</span></span>
         <span class="fmeta">
-          <b><span class="en">Schools in Qatar · Maher</span><span class="ar">مدارس قطر · ماهر</span></b>
-          <span class="fdesc"><span class="en">We built Maher as the school platform's own character, then used him in a full ad. I can build one for your business too.</span><span class="ar">بنينا «ماهر» شخصية خاصة بالمنصة، واستخدمناه في إعلان كامل. وأقدر أبني شخصية زيه لمشروعك.</span></span>
-          <span class="fspec">BRAND CHARACTER · 51s</span>
+          <b>PAUSE</b>
+          <span class="fdesc"><span class="en">A spec ad for an iced coconut coffee, made without a camera: one sip takes a tired employee from a crowded office to an island inside the cup. I can build that feeling for your product.</span><span class="ar">إعلان تخيلي لقهوة جوز هند مثلجة، من غير كاميرا ولا تصوير: رشفة واحدة بتنقل موظف تعبان من زحمة المكتب لجزيرة جوه الكوباية. وأقدر أعمل نفس الإحساس لمنتجك.</span></span>
+          <span class="fspec">ICED COFFEE · VFX · 46s</span>
         </span>
       </button>
       <button class="feat f-tall" type="button" data-k="logx-raya" style="--pos:50% 35%">
@@ -555,9 +566,9 @@ footer{padding-block:22px;display:flex;justify-content:space-between;gap:12px;fl
         <span class="tagx spec"><span class="en">Spec ad · not commissioned</span><span class="ar">إعلان تخيلي · مش بطلب من الشركة</span></span>
         <span class="fmeta"><b><span class="en">Cartier Pasha</span><span class="ar">كارتييه باشا</span></b><span class="fspec">LUXURY · NO CAMERA · 33s</span></span>
       </button>
-      <button class="feat" type="button" data-k="inandout" style="--pos:50% 62%">
-        <span class="tagx"><span class="en">Ad</span><span class="ar">إعلان</span></span>
-        <span class="fmeta"><b>IN & OUT</b><span class="fspec">CAR CARE · QATAR · 34s</span></span>
+      <button class="feat" type="button" data-k="siq-maher" style="--pos:50% 22%">
+        <span class="tagx"><span class="en">Brand character</span><span class="ar">شخصية لبراند</span></span>
+        <span class="fmeta"><b><span class="en">Schools in Qatar · Maher</span><span class="ar">مدارس قطر · ماهر</span></b><span class="fspec">BRAND CHARACTER · 51s</span></span>
       </button>
       <button class="feat f-wide" type="button" data-k="bashamel" style="--pos:50% 50%">
         <span class="tagx"><span class="en">Restaurant ad</span><span class="ar">إعلان مطعم</span></span>
@@ -582,16 +593,18 @@ footer{padding-block:22px;display:flex;justify-content:space-between;gap:12px;fl
 
     <div id="allwork" hidden>
     <div class="filters" role="group" aria-label="Filter work" id="filters">
-      <button type="button" data-f="all" aria-pressed="true"><span class="en">All</span><span class="ar">الكل</span><small></small></button>
-      <button type="button" data-f="ads" aria-pressed="false"><span class="en">Ads</span><span class="ar">إعلانات</span><small></small></button>
-      <button type="button" data-f="series" aria-pressed="false"><span class="en">Series & characters</span><span class="ar">مسلسلات وشخصيات</span><small></small></button>
-      <button type="button" data-f="cine" aria-pressed="false"><span class="en">Cinematic AI</span><span class="ar">سينما AI</span><small></small></button>
-      <button type="button" data-f="motion" aria-pressed="false"><span class="en">Motion graphics</span><span class="ar">موشن جرافيك</span><small></small></button>
+      <button type="button" data-f="all" aria-keyshortcuts="1" aria-pressed="true"><span class="k">1</span><span class="en">All</span><span class="ar">الكل</span><small></small></button>
+      <button type="button" data-f="ads" aria-keyshortcuts="2" aria-pressed="false"><span class="k">2</span><span class="en">Ads</span><span class="ar">إعلانات</span><small></small></button>
+      <button type="button" data-f="series" aria-keyshortcuts="3" aria-pressed="false"><span class="k">3</span><span class="en">Series & characters</span><span class="ar">مسلسلات وشخصيات</span><small></small></button>
+      <button type="button" data-f="cine" aria-keyshortcuts="4" aria-pressed="false"><span class="k">4</span><span class="en">Cinematic AI</span><span class="ar">سينما AI</span><small></small></button>
+      <button type="button" data-f="motion" aria-keyshortcuts="5" aria-pressed="false"><span class="k">5</span><span class="en">Motion graphics</span><span class="ar">موشن جرافيك</span><small></small></button>
     </div>
 
     <div class="reel" id="reel">
       <span class="brk" aria-hidden="true"></span>
       <button class="film w" type="button" data-c="ads" data-k="cartier"><span class="meta"><b><span class="en">Cartier Pasha · spec ad</span><span class="ar">كارتييه باشا · إعلان تخيلي</span></b><span>LUXURY · NO CAMERA · 33s</span></span></button>
+      <button class="film w" type="button" data-c="ads cine" data-k="pause"><span class="meta"><b><span class="en">PAUSE · spec ad</span><span class="ar">PAUSE · إعلان تخيلي</span></b><span>ICED COFFEE · 46s</span></span></button>
+      <button class="film w" type="button" data-c="ads" data-k="noah"><span class="meta"><b><span class="en">Noah City · spec ad</span><span class="ar">مدينة نوح · إعلان تخيلي</span></b><span>REAL ESTATE · 90s</span></span></button>
       <button class="film w" type="button" data-c="ads" data-k="bashamel"><span class="meta"><b><span class="en">Bashamel & Caramel</span><span class="ar">باشميل وكراميل</span></b><span>RESTAURANT AD · KINETIC TYPE · 60s</span></span></button>
       <button class="film w" type="button" data-c="series" data-k="logx-october"><span class="meta"><b><span class="en">LOG X · October War</span><span class="ar">LOG X · نصر أكتوبر</span></b><span>16:9 · 41s · FULL AI EPISODE</span></span></button>
       <button class="film w" type="button" data-c="cine ads" data-k="ahk-desert"><span class="meta"><b><span class="en">Sea to desert</span><span class="ar">من البحر للصحرا</span></b><span>AHK AI · CINEMATIC · 24s</span></span></button>
@@ -898,12 +911,16 @@ footer{padding-block:22px;display:flex;justify-content:space-between;gap:12px;fl
   films.forEach(function(f){
     if(!noHover){f.addEventListener('mouseenter',function(){on(f)});f.addEventListener('mouseleave',function(){off(f)});
       f.addEventListener('focus',function(){on(f)});f.addEventListener('blur',function(){off(f)})}
-    f.addEventListener('click',function(){lbV.src=f.dataset.full;if(lb.showModal)lb.showModal();else lb.setAttribute('open','');var p=lbV.play();if(p&&p.catch)p.catch(function(){})});
+    f.addEventListener('click',function(){openFull(f.dataset.full)});
   });
   if(noHover&&'IntersectionObserver'in window&&!reduce){
     var vo=new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?on(e.target):off(e.target)})},{threshold:.6});
     films.forEach(function(f){vo.observe(f)});
   }
+  // 250ms cut to black before any video with sound
+  var cut=document.createElement('div');cut.className='cut';cut.setAttribute('aria-hidden','true');document.body.appendChild(cut);
+  function openFull(src){function go(){lbV.src=src;if(lb.showModal)lb.showModal();else lb.setAttribute('open','');var p=lbV.play();if(p&&p.catch)p.catch(function(){})}
+    if(reduce){go();return}cut.classList.add('on');setTimeout(function(){go();requestAnimationFrame(function(){cut.classList.remove('on')})},250)}
   function closeLb(){lbV.pause();lbV.removeAttribute('src');lbV.load();if(lb.open)lb.close()}
   document.getElementById('lbX').onclick=closeLb;
   lb.addEventListener('click',function(e){if(e.target===lb)closeLb()});
@@ -919,12 +936,20 @@ footer{padding-block:22px;display:flex;justify-content:space-between;gap:12px;fl
       films.slice().sort(function(a,b){return a.style.order-b.style.order}).forEach(function(f){var show=inTab(f,c);f.classList.remove('in');
         if(show){f.hidden=false;void f.offsetWidth;f.style.animationDelay=(n++*45)+'ms';f.classList.add('in')}else{f.hidden=true;off(f)}})}});
   films.forEach(function(f,i){f.style.order=(f.classList.contains('w')?0:100)+i});
+  // sticky filter bar: measure top bar, shadow when stuck, keys 1-5 switch tabs while the reel is on screen
+  (function(){var fl=document.getElementById('filters'),bar=document.querySelector('.bar'),aw=document.getElementById('allwork'),seen=false;
+    fbtns.forEach(function(b){b.addEventListener('click',function(){var fr=fl.getBoundingClientRect(),br=b.getBoundingClientRect();fl.scrollBy({left:(br.left+br.width/2)-(fr.left+fr.width/2),behavior:reduce?'auto':'smooth'})})});
+    function bh(){if(bar)document.documentElement.style.setProperty('--barh',bar.offsetHeight+'px')}bh();addEventListener('resize',bh);
+    if('IntersectionObserver'in window){new IntersectionObserver(function(es){seen=es[0].isIntersecting},{rootMargin:'-20% 0px -20% 0px'}).observe(aw)}
+    addEventListener('scroll',function(){if(aw.hidden)return;var t=fl.getBoundingClientRect().top,r=aw.getBoundingClientRect();fl.classList.toggle('stuck',r.top<t-12&&r.bottom>t+80)},{passive:true});
+    addEventListener('keydown',function(e){if(aw.hidden||!seen||e.ctrlKey||e.metaKey||e.altKey)return;var tg=e.target;if(tg&&(/INPUT|TEXTAREA|SELECT/.test(tg.tagName)||tg.isContentEditable))return;if(lb.open)return;
+      var n=+e.key;if(n>=1&&n<=fbtns.length){e.preventDefault();fbtns[n-1].click();var top=aw.getBoundingClientRect().top;if(top<0)scrollTo({top:scrollY+top-(bar?bar.offsetHeight:0)-8,behavior:reduce?'auto':'smooth'})}})})();
   // featured bento: hover/visible preview, click opens full video; "see all" reveals the full filtered reel
   var feats=[].slice.call(document.querySelectorAll('.feat'));
   feats.forEach(function(f){var k=f.dataset.k;
     f.insertAdjacentHTML('afterbegin','<img src="media/'+k+'-poster.jpg" alt="" loading="lazy"><video src="media/'+k+'-loop.mp4" muted loop playsinline preload="none"></video><span class="playx"></span>');
     if(!noHover){f.addEventListener('mouseenter',function(){on(f)});f.addEventListener('mouseleave',function(){off(f)});f.addEventListener('focus',function(){on(f)});f.addEventListener('blur',function(){off(f)})}
-    f.addEventListener('click',function(){lbV.src='media/'+k+'-full.mp4';if(lb.showModal)lb.showModal();else lb.setAttribute('open','');var p=lbV.play();if(p&&p.catch)p.catch(function(){})})});
+    f.addEventListener('click',function(){openFull('media/'+k+'-full.mp4')})});
   if(noHover&&'IntersectionObserver'in window&&!reduce){var fo=new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?on(e.target):off(e.target)})},{threshold:.6});feats.forEach(function(f){fo.observe(f)})}
   var allBtn=document.getElementById('allBtn'),allwork=document.getElementById('allwork');
   var featK=feats.map(function(f){return f.dataset.k}),rest=films.map(function(f){return f.dataset.k}).filter(function(k){return featK.indexOf(k)<0});
