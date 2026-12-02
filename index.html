@@ -75,6 +75,15 @@ h1,h2,h3{text-wrap:balance;margin:0}
 
 /* ---------- hero ---------- */
 .hero{overflow:hidden}
+/* a short reel of real work plays behind the headline, so the first screen already shows video */
+.hero-reel{position:absolute;inset:0 0 auto 0;height:min(100vh,920px);z-index:0;pointer-events:none;overflow:hidden}
+.hero-reel video{width:100%;height:100%;object-fit:cover;display:block;opacity:.42;filter:saturate(1.05)}
+.hero-reel::after{content:"";position:absolute;inset:0}
+html[dir="rtl"] .hero-reel::after{background:linear-gradient(180deg,var(--bg) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 55%,var(--bg) 92%),linear-gradient(270deg,color-mix(in srgb,var(--bg) 70%,transparent) 0%,rgba(0,0,0,0) 70%)}
+html[dir="ltr"] .hero-reel::after{background:linear-gradient(180deg,var(--bg) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 55%,var(--bg) 92%),linear-gradient(90deg,color-mix(in srgb,var(--bg) 70%,transparent) 0%,rgba(0,0,0,0) 70%)}
+:root[data-mode="studio"] .hero-reel video{opacity:.3}
+.hero>.wrap,.hero>.plus{position:relative;z-index:1}
+.hero>.plus{position:absolute}
 .hero-top,.hero-bot{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
 .hero-top .hello{font-family:var(--display);font-weight:800;font-size:clamp(18px,2.4vw,28px);line-height:1;letter-spacing:.02em;text-transform:uppercase}
 html[lang="ar"] .hero-top .hello{font-family:var(--ar-display);font-weight:400;letter-spacing:0}
@@ -86,12 +95,10 @@ html[lang="ar"] .hero-top .hello{font-family:var(--ar-display);font-weight:400;l
 .word{position:absolute;inset-inline:0;top:50%;font-family:var(--display);font-weight:900;line-height:.82;font-size:clamp(44px,13vw,200px);font-variation-settings:"wdth" var(--w,62);letter-spacing:-.01em;white-space:nowrap;margin:0;direction:ltr;user-select:none;text-align:center;color:transparent;-webkit-text-stroke:1.5px var(--ink);opacity:.13;transform:translateY(-50%) translateX(calc(var(--mx,0)*-14px));pointer-events:none}
 .headline{position:relative;margin:0;font-family:var(--display);font-weight:900;font-variation-settings:"wdth" var(--hw,78);text-transform:uppercase;font-size:clamp(38px,7.2vw,112px);line-height:.98;letter-spacing:-.005em}
 html[lang="ar"] .headline{font-family:var(--ar-display);font-weight:400;text-transform:none;font-size:clamp(46px,8.6vw,128px);line-height:1.22;letter-spacing:0}
-/* each line stretches with scroll (like the old PORTFOLIO word) and drifts against the mouse; a mirrored outline of line one hangs above it */
+/* each line stretches with scroll (like the old PORTFOLIO word) and drifts against the mouse */
 .headline .ln{display:block;overflow:hidden;padding-block:.02em;transform-origin:left center;transform:translateX(calc(var(--mx,0)*-18px)) scaleX(var(--sx,1));will-change:transform}
 html[dir="rtl"] .headline .ln{transform-origin:right center}
 .headline .ln.hl{transform:translateX(calc(var(--mx,0)*18px)) scaleX(var(--sx,1))}
-.headline .ln.ghost{color:transparent;-webkit-text-stroke:1.4px var(--ink);opacity:.38;margin-bottom:-.62em;transform:translateX(calc(var(--mx,0)*30px)) scaleY(-1) scaleX(var(--gx,1));pointer-events:none}
-.headline .ln.ghost>span{animation-delay:.32s}
 .headline .ln>span{display:inline-block;transform:translateY(0);animation:rise 1s cubic-bezier(.2,.8,.2,1) both}
 .headline .ln:nth-child(2)>span{animation-delay:.18s}
 @keyframes rise{from{transform:translateY(105%)}}
@@ -472,6 +479,7 @@ footer{padding-block:22px;display:flex;justify-content:space-between;gap:12px;fl
 
 <main id="top">
 <section class="hero frame">
+  <div class="hero-reel" id="heroReel" aria-hidden="true"><video muted playsinline loop preload="none"></video></div>
   <i class="plus tl"></i><i class="plus tr"></i><i class="plus bl"></i><i class="plus br"></i>
   <div class="wrap">
     <div class="hero-top">
@@ -481,8 +489,8 @@ footer{padding-block:22px;display:flex;justify-content:space-between;gap:12px;fl
     <div class="stage" id="stage">
       <p class="word" aria-hidden="true">PORTFOLIO</p>
       <h1 class="headline">
-        <span class="en"><span class="ln ghost" aria-hidden="true"><span>You bring the idea</span></span><span class="ln"><span>You bring the idea…</span></span><span class="ln hl"><span>I do the work.</span></span></span>
-        <span class="ar"><span class="ln ghost" aria-hidden="true"><span>الفكرة عليك</span></span><span class="ln"><span>الفكرة عليك…</span></span><span class="ln hl"><span>والشغل عليّا.</span></span></span>
+        <span class="en"><span class="ln"><span>You bring the idea…</span></span><span class="ln hl"><span>I do the work.</span></span></span>
+        <span class="ar"><span class="ln"><span>الفكرة عليك…</span></span><span class="ln hl"><span>والشغل عليّا.</span></span></span>
       </h1>
       <p class="sub">
         <span class="en">AI videos and designs that express your business and get your message across.<span class="q">No idea yet? We'll find it together.</span></span>
@@ -774,6 +782,18 @@ footer{padding-block:22px;display:flex;justify-content:space-between;gap:12px;fl
   function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // hero reel: wide cut on landscape screens, tall cut on phones; only the poster for reduced motion or data saver
+  (function(){
+    var box=document.getElementById('heroReel');if(!box)return;var v=box.querySelector('video');
+    var tall=matchMedia('(max-aspect-ratio: 1/1)').matches,base='media/hero-reel-'+(tall?'tall':'wide');
+    v.poster=base+'.jpg';
+    var save=navigator.connection&&navigator.connection.saveData;
+    if(reduce||save)return;
+    v.src=base+'.mp4';
+    function play(){var p=v.play();if(p&&p.catch)p.catch(function(){})}
+    if('IntersectionObserver' in window){new IntersectionObserver(function(es){es[0].isIntersecting?play():v.pause()}).observe(box)}else play();
+  })();
+
   // language
   var langBtn=document.getElementById('langBtn');
   function setLang(l){root.lang=l;root.dir=l==='ar'?'rtl':'ltr';langBtn.textContent=l==='ar'?'English':'عربي';set('ah-lang',l)}
@@ -994,7 +1014,12 @@ footer{padding-block:22px;display:flex;justify-content:space-between;gap:12px;fl
   // Mando trails right beside the pointer, anywhere on the page
   var x=0,y=0,tx=0,ty=0,dir=1,lastPointer=0,ready=false,px=-1,py=-1;
   function bounds(){return {w:document.documentElement.clientWidth,h:innerHeight,mw:m.offsetWidth||80,mh:m.offsetHeight||90}}
-  function init(){var b=bounds();x=tx=b.w*.05;y=ty=b.h-b.mh-8;ready=true}
+  // first spot: standing next to the "See my work" button, so he never covers the name or the role line under the hero
+  function init(){var b=bounds();x=tx=b.w*.05;y=ty=b.h-b.mh-8;
+    var c=document.querySelector('.hero .cta-btn'),r=c&&c.getBoundingClientRect();
+    if(r&&r.bottom>0&&r.bottom<b.h){var rtl=root.dir==='rtl';x=tx=rtl?r.left-b.mw-28:r.right+28;y=ty=r.bottom-b.mh;dir=rtl?1:-1;
+      x=tx=Math.max(0,Math.min(b.w-b.mw,x))}
+    ready=true}
   var ears=[[.55,.02],[.94,.06]],bases=[[.56,.2],[.82,.22]];
   function P(p){return [(p[0]+.3)/1.6*cv.width,(p[1]+.25)/.8*cv.height]}
   function bolt(a,b,seg,spread){cx.beginPath();cx.moveTo(a[0],a[1]);for(var i=1;i<seg;i++){var t=i/seg;cx.lineTo(a[0]+(b[0]-a[0])*t+(Math.random()-.5)*spread,a[1]+(b[1]-a[1])*t+(Math.random()-.5)*spread)}cx.lineTo(b[0],b[1]);cx.stroke()}
